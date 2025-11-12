@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilyaran POS Concept</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f5f7;
+      margin: 40px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .sell { background: #4CAF50; color: white; }
+    .void { background: #E53935; color: white; }
+    .reset { background: #888; color: white; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<h1>🍻 Bilyaran POS Inventory</h1>
+
+<table id="inventoryTable">
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>Cost (₱)</th>
+      <th>Selling Price (₱)</th>
+      <th>Net Profit (₱)</th>
+      <th>Stock</th>
+      <th>Total Sales (₱)</th>
+      <th>Total Profit (₱)</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div style="text-align:center;">
+  <button class="reset" onclick="resetAll()">Reset All</button>
+</div>
+
+<script>
+  // Inventory data
+  const products = [
+    { name: "Red Horse", cost: 110, price: 165, stock: 10 },
+    { name: "San Mig Apple", cost: 100, price: 150, stock: 10 },
+    { name: "San Mig Light", cost: 105, price: 160, stock: 10 },
+    { name: "Primera", cost: 90, price: 140, stock: 10 },
+    { name: "Select", cost: 95, price: 145, stock: 10 }
+  ];
+
+  // Add computed fields
+  products.forEach(p => {
+    p.netProfit = p.price - p.cost;
+    p.totalSales = 0;
+    p.totalProfit = 0;
+  });
+
+  function renderTable() {
+    const tbody = document.querySelector('#inventoryTable tbody');
+    tbody.innerHTML = '';
+
+    products.forEach((p, index) => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${p.name}</td>
+        <td>${p.cost}</td>
+        <td>${p.price}</td>
+        <td>${p.netProfit}</td>
+        <td>${p.stock}</td>
+        <td>₱${p.totalSales}</td>
+        <td>₱${p.totalProfit}</td>
+        <td>
+          <button class="sell" onclick="sellItem(${index})">Sell</button>
+          <button class="void" onclick="voidItem(${index})">Void</button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function sellItem(index) {
+    const item = products[index];
+    if (item.stock > 0) {
+      item.stock--;
+      item.totalSales += item.price;
+      item.totalProfit += item.netProfit;
+      renderTable();
+      alert(`${item.name} sold successfully!`);
+    } else {
+      alert(`${item.name} is out of stock!`);
+    }
+  }
+
+  function voidItem(index) {
+    const item = products[index];
+    item.stock++;
+    item.totalSales -= item.price;
+    item.totalProfit -= item.netProfit;
+    if (item.totalSales < 0) item.totalSales = 0;
+    if (item.totalProfit < 0) item.totalProfit = 0;
+    renderTable();
+    alert(`${item.name} sale voided and stock returned!`);
+  }
+
+  function resetAll() {
+    products.forEach(p => {
+      p.stock = 10;
+      p.totalSales = 0;
+      p.totalProfit = 0;
+    });
+    renderTable();
+    alert("All products reset to default values!");
+  }
+
+  renderTable();
+</script>
+
+</body>
+</html>
